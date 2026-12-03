@@ -34,7 +34,7 @@ The evaluation question set is in `data/processed/questions.csv`. Each question 
 ```
 .
 ├── data/
-│   ├── raw/          # Raw NHTSA JSON responses (not committed; download with run.py)
+│   ├── raw/          # NHTSA post-2010 recall flat file (not committed)
 │   └── processed/    # Cleaned records and evaluation question set
 ├── notebooks/        # Exploration and analysis
 ├── results/          # Scorecard outputs
@@ -46,16 +46,36 @@ The evaluation question set is in `data/processed/questions.csv`. Each question 
 
 ## Getting the Data
 
-Data comes from the public NHTSA API (https://www.nhtsa.gov/nhtsa-datasets-and-apis). No API key is required.
+The RAG experiments use NHTSA's bulk, post-2010 recalls dataset, not the
+vehicle-specific JSON API. The required input is the tab-delimited file
+`FLAT_RCL_POST_2010.txt`. The loader in `src/rag.py` expects that exact filename
+at `data/raw/FLAT_RCL_POST_2010.txt`.
 
-Current scope:
+Download the official
+[`FLAT_RCL_POST_2010.zip`](https://static.nhtsa.gov/odi/ffdd/rcl/FLAT_RCL_POST_2010.zip)
+archive and extract it into `data/raw/`. These commands work anywhere Python is
+available:
 
-- Model years: 2010 to 2025
-- Source used in experiments: recalls
+```
+python -c "from pathlib import Path; from urllib.request import urlretrieve; p = Path('data/raw'); p.mkdir(parents=True, exist_ok=True); urlretrieve('https://static.nhtsa.gov/odi/ffdd/rcl/FLAT_RCL_POST_2010.zip', p / 'FLAT_RCL_POST_2010.zip')"
+python -m zipfile -e data/raw/FLAT_RCL_POST_2010.zip data/raw
+python -c "from pathlib import Path; p = Path('data/raw/FLAT_RCL_POST_2010.txt'); assert p.is_file(), f'missing {p}'; print(p.resolve())"
+```
 
-The download script also saves owner complaints for the same vehicles, which may be used in future work.
+The archive may be deleted after extraction. NHTSA documents the flat-file
+columns in [`RCL.txt`](https://static.nhtsa.gov/odi/ffdd/rcl/RCL.txt) and lists
+the recall downloads on its
+[`NHTSA Datasets and APIs`](https://www.nhtsa.gov/nhtsa-datasets-and-apis)
+page. No API key is required.
 
-NHTSA updates its data daily, so record counts may change slightly between downloads.
+NHTSA updates this archive regularly, so a fresh download can contain records
+added after the committed experiment results were generated. The archive is a
+post-2010 recall corpus; it is not a fixed 2010--2025 model-year snapshot.
+
+`python run.py data` is a separate, legacy downloader for vehicle-specific API
+responses covering Honda Civic, Accord, and CR-V model years 2018--2022. It
+writes individual JSON files and does **not** reconstruct the corpus used by the
+RAG experiments.
 
 ## Setup
 
@@ -86,10 +106,12 @@ Requires Python 3.9 or newer.
 
 ## Reproducing Results
 
-Download the NHTSA data into `data/raw/`:
+Download and extract `FLAT_RCL_POST_2010.zip` as described in
+[Getting the Data](#getting-the-data). Before running a RAG experiment, verify
+that this path exists:
 
 ```
-python run.py data
+data/raw/FLAT_RCL_POST_2010.txt
 ```
 
 [TO DO: add commands for the baseline, RAG, and evaluation stages as they are built]
