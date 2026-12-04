@@ -117,7 +117,29 @@ that this path exists:
 data/raw/FLAT_RCL_POST_2010.txt
 ```
 
-[TO DO: add commands for the baseline, RAG, and evaluation stages as they are built]
+### Compare chunking strategies
+
+Start Ollama and pull the embedding model with `ollama pull nomic-embed-text`.
+The evaluator runs all nine strategies on the 39 questions by default. Use
+`--strategies` to select a subset or `--context-chars` to change the default
+6,000-character context budget.
+
+```sh
+python run.py eval-chunking
+python run.py eval-chunking --strategies campaign vehicle
+```
+
+Add `--generate` to generate and grade answers. The default generator and
+the judge use Groq and require `GROQ_API_KEY`. To reproduce the saved answer
+run, pull the local generator with `ollama pull gpt-oss:20b` and run
+`python run.py eval-chunking --generate --generator ollama`. The judge still
+uses Groq. To fill in missing grades from an interrupted judging session,
+pass the run's JSON file to `python run.py eval-chunking --regrade`.
+
+The saved retrieval and answer runs are in `results/chunking_eval_retrieval_39q.json`
+and `results/chunking_eval_answers_39q.json`. Each has a CSV summary with the
+same basename. New runs choose an unused output name by default and reuse
+embeddings cached in `data/processed/embeddings/`.
 
 ### Pandas-assisted answer generation
 
