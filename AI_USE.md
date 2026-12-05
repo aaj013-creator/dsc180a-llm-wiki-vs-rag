@@ -246,6 +246,7 @@ Tools: Claude, Codex
 - I used Claude to help me write the introduction section of our checkpoint report. I provided it with the project details, and it helped me draft a well-structured introduction. I also used Claude Code to analyze our code repository and provide insights for improving the introduction section. I then used Codex to refine the draft introduction section, ensuring it followed research report writing quality and addressed any gaps or issues.
 - I also used Claude Code to help me migrate the code for the RAG implementation from a Jupyter notebook to a Python script.
 - Claude Code also helped with exploring and implementing different chunking strategies for the RAG implementation.
+- For explaining the chunking and aggregation methods in our report, I used Codex to help draft the writeups, and also had it proofread our report for errors and inconsistencies.
 
 ## Prompt Log
 
@@ -281,6 +282,11 @@ Could you help me migrate the code from @notebooks/rag.ipynb to @src/rag.py ? I 
 ### 6. Chunking strategies (Claude Code)
 ```markdown
 I'd like to implement a few different chunking methods in @src/rag.py  and be able to evaluate and compare the chunking methods to see if the way data is chunked can improve the accuracy of the LLM when answering questions with RAG. Currently, there is just one chunking approach, which is building a document for each recall campaign. I want to implement multiple chunking methods, such as semantic chunking, recursive chunking, adaptive chunking, etc. and be able to compare these chunking methods against each other when the LLM is evaluated on our question set. Please explore and look into different chunking approaches that can be implemented here that could improve the accuracy of the LLM with RAG.
+```
+
+### 7. Chunking and Aggregation Report Writeup (Codex)
+```markdown
+I've attached a work-in-progress PDF of our project report that my team is working on in Overleaf. Please take a look through it. Would you be able to explore and take a look through the project code and help me draft up writeups for sections 2.4 Chunking and 2.5 Aggregation? Please follow the writing style and language of the report.
 ```
 
 ### Testing
