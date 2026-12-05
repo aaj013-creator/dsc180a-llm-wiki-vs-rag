@@ -1,5 +1,3 @@
-let's all put our ai usage here
-
 # AI Usage Log
 
 ## Aarushi Jain
@@ -45,16 +43,20 @@ I used Claude as a coding assistant to run our experiments. I ran every script m
 - scripts/run_rag.py: runs Shawn's RAG code on every question in one batch and saves which recall IDs were retrieved. It reuses his functions without changing them, and uses the same model and settings as the baseline so the comparison is fair.
 - data/processed/questions.csv: replaced q10 after realizing it became answerable once we moved to the full recall corpus. Added q11 to q27 covering new question types (lookup without an ID, two-hop, comparison, filtered list, counting, unanswerable), based on our mentor's feedback and the MuSiQue paper he shared. Answers were taken from recall records I printed from our data, and I checked the dates and counts against the full NHTSA data file with pandas.
 
-Prompts:
-1. "ok lets do the next steps"
-2. "Lets write the grader"
-3. "ill just do it" (writing the batch RAG runner)
-4. "yes write a new set of questions"
-5. "ok lets do my part"
-
 Where I checked or changed the AI's work:
 - I hand-checked RAG answers. For q09, I confirmed the judge's partial score was right: the model mixed a fuel tank recall into the fuel pump recall's history.
 - I verified the answer key for q21, q23, q24, and q25 against the full data file before running experiments.
+
+### Update: November 12 to December 4, 2026
+
+During this stretch I used Claude as a helper for writing and planning. I ran all the experiments myself and checked every number against our results files and the recall data.
+
+- Evaluation set: I expanded data/processed/questions.csv from 27 to 39 questions. Claude suggested candidate questions, and I verified the counts, dates, and campaign lists against the NHTSA data with pandas. I replaced the ones that didn't hold up, like q10.
+- Experiments: I reran the baseline and dense RAG on all 39 questions and graded them with scripts/grade.py.
+- Q1 report: Claude helped draft parts of my sections (evaluation set, systems, grading, baseline vs dense results, EDA, discussion, conclusion, and appendix). I edited them and checked them against our results and my teammates' sections.
+- README: Claude helped me update the overview and run instructions. I confirmed the retriever default in scripts/run_rag.py.
+- Q2 proposal and plan: Claude reviewed the proposal against the rubric and helped draft the weekly plan, which I reworked after team feedback.
+- Elevator pitch: Claude helped me outline talking points, and I practiced and delivered the pitch in my own words.
 
 ---
 
