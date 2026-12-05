@@ -212,14 +212,31 @@ Codex:
     1. The number of unique NHTSA Recall Numbers (CAMPNO) and how many are null (Null values are generally unusable for us in this case since a recall should be associated with a year)
     2. A graph showing the distribution of the recall years (taking the first 4 digits of each RCDATE) so that we can better understand the years that the dataset actually spans and the distribution of recalls
     3. A check on the number of missing values and placeholders: YEARTXT uses 9999 for unknown or N/A (common for equipment and tire recalls). Check for other sentinel values.
-- Add cells to my notebook that check for duplicate records in recalls_df, with the
-results in tables. Don't modify recalls_df.
+- Add cells to my notebook that check for duplicate records in recalls_df, with the results in tables. Don't modify recalls_df.
     1. Summary table with one row per check: total rows, unique RECORD_ID, duplicated RECORD_ID rows, fully duplicated rows (all 29 columns), unique CAMPNO, and rows duplicated on the key [CAMPNO, MAKETXT, MODELTXT, YEARTXT, COMPNAME]. Include count and % of total rows for each.
     2. Rows-per-CAMPNO table (describe with 50/90/99th percentiles) plus the top 10 CAMPNOs by row count.
     3. If any fully duplicated rows or duplicated keys exist, show a sample of up to 10 (sorted so duplicates sit together). If none, say so. Add a short markdown cell after each table saying what the output shows and what it does not establish. Treat NA values as equal when detecting duplicates.
 - Help me write the dataset overview, where you include 
     1. Dataset shape: rows and columns so that we can understand the scope that we are working with so we don't run into memory issues later
     2. Column inventory: one table with each column’s loaded dtype, non-null count, nunique, and the intended type (identifier, date, numeric, categorical, free text)
+- Add a "pandas-assisted answer generation" experiment for the 5 aggregate questions.
+    Setup
+    - Read aggregate_answers.ipynb for the counting rules, but reuse the functions in aggregate_answers.py (load_recalls, count_campaigns, top_components). Don't reimplement them or run the notebook.
+    - Copy the output schema from scripts/run_rag.py / results/rag_results.json and reuse the existing Groq client. Confirm the 5 aggregate question IDs from data/questions.csv (notebook suggests q25, q30-q33) and tell me if they differ.
+
+    Task
+    1. Create scripts/run_aggregate_llm.py. For each aggregate question, run the matching pandas function to get the count and supporting campaign IDs (hardcoded question-to-function mapping is fine; comment it).
+    2. Prompt the LLM with the question plus the computed count and IDs. Tell it to answer using only those results and cite the IDs.
+    3. Save results/aggregate_llm_results.json in the same format as rag_results.json, with the evidence and prompt included as extra fields.
+    4. Run scripts/grade.py on it and save the graded file following the existing *_graded.json naming.
+
+    Rules
+    - Never put reference answers or gold IDs from questions.csv into a prompt. They are for grade.py only.
+    - Don't print GROQ_API_KEY or modify existing result files.
+    - Add one test that the computed counts match the notebook (CR-V 8, Civic 4, Accord 6, Honda 2023 reports 19).
+    - Finish with a score table: baseline, dense RAG, BM25, this run. Label it "predefined aggregation supplied to the LLM."
+
+    If you can't reach the Groq API or GROQ_API_KEY isn't set, don't work around it. Finish the code and tests, then give me the exact commands to run generation and grading myself.
 
 Claude:
 - What I should be looking for in EDA

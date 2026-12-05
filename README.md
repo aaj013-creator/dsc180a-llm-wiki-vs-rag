@@ -98,10 +98,13 @@ Requires Python 3.9 or newer.
    pip install -r requirements.txt
    ```
 
-4. Set your LLM API key as an environment variable:
+4. Set your Groq API key as an environment variable:
    ```
-   export LLM_API_KEY="your-key-here"
+   export GROQ_API_KEY="your-key-here"
    ```
+   Alternatively, the RAG, aggregate-LLM, and grading scripts load
+   `GROQ_API_KEY=your-key-here` from a `.env` file in the repository root.
+   `.env` is excluded by `.gitignore`.
    Never commit API keys to the repository.
 
 ## Reproducing Results
@@ -137,6 +140,49 @@ The saved retrieval and answer runs are in `results/chunking_eval_retrieval_39q.
 and `results/chunking_eval_answers_39q.json`. Each has a CSV summary with the
 same basename. New runs choose an unused output name by default and reuse
 embeddings cached in `data/processed/embeddings/`.
+
+### Pandas-assisted answer generation
+
+This experiment is **predefined aggregation supplied to the LLM**. It runs only
+the five aggregate questions, `q25`, `q30`, `q31`, `q32`, and `q33`, from
+`data/processed/questions.csv` (or `data/questions.csv` when that path exists).
+The CSV must contain `id`, `question`, `task_type`, `gold_answer`, and
+semicolon-separated `source_records` columns. Other aggregate IDs are rejected
+so a changed question set cannot silently use the predefined mapping.
+
+`scripts/run_aggregate_llm.py` reuses `load_recalls` and `count_campaigns` from
+`aggregate_answers.py`. It counts distinct vehicle recall campaigns for the
+2019 Honda CR-V, Civic, and Accord, counts Honda campaigns reported in 2023,
+and supplies the three model counts for the comparison question. The notebook's
+component-ranking example is outside this five-question evaluation.
+
+The prompt contains the question, computed counts, filters, and supporting IDs.
+Reference answers and reference IDs from the CSV are included only in saved
+grading metadata, never in generation prompts. The shared Groq client uses the
+same default model and generation settings as the baseline and RAG experiments.
+
+From the repository root, with the project environment activated:
+
+```bash
+python -m unittest discover -s tests -p 'test_aggregate_llm.py' -v
+python -m scripts.run_aggregate_llm --questions data/processed/questions.csv
+python scripts/grade.py results/aggregate_llm_results.json
+```
+
+Generation saves `results/aggregate_llm_results.json` in the existing RAG format,
+with additional `evidence` and `prompt` fields and dataset/code fingerprints.
+Grading saves `results/aggregate_llm_results_graded.json`. Generation refuses to
+replace existing files; choose a new `--output` path for another run and ensure
+its corresponding `_graded.json` does not already exist before grading.
+Missing credentials or inference failures stop generation without writing a
+partial results file. The local-snapshot regression test expects counts of
+8, 4, 6, and 19; a newer dataset can change them.
+
+Compare correctness only on these same five IDs in the baseline, dense RAG,
+BM25, and aggregate-LLM graded files. The experiment measures answer generation
+with predefined computed evidence, not autonomous query generation. The existing
+grader uses supplied `retrieved_ids` for its citation metrics, so those metrics
+measure evidence coverage rather than whether the answer actually cites each ID.
 
 ## Status
 
