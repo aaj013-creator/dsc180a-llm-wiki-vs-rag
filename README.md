@@ -117,6 +117,32 @@ that this path exists:
 data/raw/FLAT_RCL_POST_2010.txt
 ```
 
+### Test BM25 keyword search
+
+Run the offline BM25 retrieval tests from the repository root:
+
+```bash
+python -m pytest tests/test_rag_bm25.py
+```
+
+These tests use synthetic recall documents to check tokenization, campaign ID
+normalization, deterministic ranking, and document/ID alignment. They do not
+require the NHTSA corpus, a Groq API key, Ollama, or cached dense embeddings.
+
+To test BM25 in the full question-answering pipeline, first download the NHTSA
+corpus and configure `GROQ_API_KEY` as described above, then run:
+
+```bash
+python -m scripts.run_rag --retriever bm25 --questions data/evaluation/questions.json --output results/rag_bm25_test_results.json
+python scripts/grade.py results/rag_bm25_test_results.json
+```
+
+The first command saves the generated answers, ranked campaign IDs, and BM25
+scores. The second saves the evaluation to
+`results/rag_bm25_test_results_graded.json`. BM25 does not use Ollama or the
+dense embedding cache. Choose a different `--output` path for another run, or
+pass `--overwrite` if you intentionally want to replace the specified result.
+
 ### Compare chunking strategies
 
 Start Ollama and pull the embedding model with `ollama pull nomic-embed-text`.
