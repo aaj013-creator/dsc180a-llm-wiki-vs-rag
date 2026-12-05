@@ -60,11 +60,17 @@ Where I checked or changed the AI's work:
 
 ## Ryan Tang
 
-I used ChatGPT to proofread the literature review. I used CODEX to implement some parts of the baseline LLM and debug. For the most part, I was satisfied with generated responses, so I haven't yet needed to change any of AI's suggestions.
+I used ChatGPT to proofread and revise sections of the Quarter 1 Report and Quarter 2 Proposal. I used CODEX to implement some parts of the baseline LLM and keyword search. I also used it to merge and debug. When it comes to generating code, I was satisfied with generated responses, so I haven't yet needed to change any of AI's suggestions. For work on the report and draft, I spent time further revising and editing ChatGPT's responses for clarity and brevity.
 
 ## Prompts (ChatGPT)
 
-Attached is a draft of a literature review for my Capstone project comparing Retrieval Augmented Generation (RAG) to parametric LLM. Proofread for grammar and tone, and help properly format the attached sources.
+Attached is a draft of a literature review for my Capstone project comparing Retrieval Augmented Generation (RAG) to parametric LLM. Proofread for grammar and tone, reorganize to make it flow properly, and help properly format the attached sources.
+
+Attached is a draft of the first section of my Quarter 2 Proposal. Also attached is the rubric and requirements for the proposal. Proofread for grammar and tone, reorganize to make it flow properly, and help properly format the attached sources.
+
+(I essentially continued with similar prompts after completing a written section of the Q1 report or Q2 proposal)
+
+Attached is the results after running experiments on a baseline LLM, dense RAG, and keyword search (BM25) implementation. Format these results as a table in LaTeX that can be easily copy and pasted into our Overleaf document.
 
 ## Prompts (Codex)
 
@@ -134,6 +140,101 @@ Make only the necessary changes, explain them, and don't make API calls yourself
 ### Prompt 4
 
 I am on branch 'baseline' and want to merge into main. Please stage the right commits for me to merge into main, making sure everything stays intact and there are no conflicts. For right now, I am not concerned with keeping all code intact and making sure code isn't redundant.
+
+### Prompt 5
+
+Implement BM25 keyword retrieval as an alternative to the existing dense retriever, following your architecture review.
+
+Scope:
+1. Add rank-bm25 to requirements.txt.
+2. In src/rag.py, implement a deterministic tokenizer, build_bm25_index(docs), and BM25 retrieval with ranked indices and scores.
+3. In scripts/run_rag.py, add --retriever {dense,bm25}, defaulting to dense.
+4. Reuse build_docs() for BOTH retrievers. Use doc["id"] directly for campaign IDs rather than separately reconstructing their order.
+5. Keep the current document text, search_document: prefix in context, top_k=5, RAG prompt, Groq model, generation parameters, and evaluation question set unchanged.
+6. Ensure the BM25 path never calls Ollama or loads embeddings.npy.
+7. Add retrieval method, scores, ranked IDs, and relevant retrieval configuration to the output metadata.
+8. Ensure BM25 and dense runs write to distinct result files, with no accidental overwriting.
+9. Add unit tests with small synthetic recall documents. Include campaign IDs, hyphenated/abbreviated ID variants, deterministic ranking, ID/document alignment, and fewer-than-k cases.
+10. Do not modify notebooks/eda.ipynb or unrelated files.
+
+Important:
+- Avoid changing the existing dense algorithm or fixing its missing search_query: prefix during this experiment.
+- Handle queries with no matching terms deterministically and document the behavior.
+- Do not add aggressive stopword removal, stemming, LLM query rewriting, or metadata boosting.
+- Do not fabricate or silently substitute a different recall corpus if the real data is missing.
+
+After implementation:
+- Run the offline tests.
+- Show the files modified.
+- Explain the exact commands for running BM25 retrieval and full generation.
+- Explicitly identify anything you could not test because the real corpus is missing.
+
+Proceed with implementation now.
+
+### Prompt 6
+
+I want to merge my BM25 keyword RAG implementation into main for our DSC 180A capstone project.
+
+Please inspect the repository and perform the merge carefully.
+Context
+My branch implements BM25 as an alternative retrieval method alongside the existing dense RAG system.
+
+The implementation previously included:
+- src/rag.py: BM25 retriever and tokenization logic.
+- scripts/run_rag.py: --retriever {dense,bm25} CLI argument.
+- requirements.txt: rank-bm25==0.2.2.
+- tests/test_rag_bm25.py: BM25 tests.
+The BM25 implementation should support the same existing RAG question-answering pipeline, generation model, output metadata, and evaluation scripts.
+
+Other teammates have been working on separate rag (chunking experiments) and aggregate-answers branches. Do not merge either of those branches as part of this task.
+Step 1: Inspect the repository
+1. Check the current branch, working tree, available branches, and recent commit history.
+2. Identify which branch contains my BM25 implementation. Do not assume its name.
+3. Compare that branch against main, using the merge base to identify the actual changes.
+4. Check whether any of the BM25 functionality has already been incorporated into main.
+5. Identify unrelated changes that should not be included.
+Do not discard or overwrite any uncommitted work.
+Step 2: Integrate BM25 into main
+Integrate only the BM25-related changes into main, preserving all existing functionality.
+
+Requirements:
+- Dense retrieval must continue to work.
+- BM25 should be selectable using --retriever bm25.
+- Dense retrieval should remain the default unless there is a compelling compatibility reason to change it.
+- BM25 should not require Ollama or precomputed embeddings.
+- Preserve existing question formats, generation settings, and result metadata.
+- Include the necessary dependency and tests.
+- Avoid unrelated refactoring or changes to the evaluation dataset.
+- Do not merge chunking experiments or aggregate-query implementations.
+Choose the safest integration method based on the branch history (merge, cherry-pick, or targeted changes). Explain the choice briefly.
+
+If there are conflicts, resolve only those that are straightforward and clearly related to this integration. Stop and explain any substantial or ambiguous conflicts rather than guessing.
+Step 3: Validate
+Run the relevant tests, including:
+python -m pytest tests/test_rag_bm25.py tests/test_baseline.py
+If appropriate, also run the complete test suite.
+
+Verify that:
+1. The BM25 CLI option is available.
+2. The default dense retrieval path remains intact.
+3. The BM25 retriever can be constructed without contacting Ollama.
+4. Existing baseline functionality is unaffected.
+5. No experiment results, evaluation questions, or raw data were overwritten.
+Avoid live API calls or rerunning expensive experiments.
+Step 4: Commit locally
+Once the integration is validated:
+1. Create a descriptive commit on main, such as Integrate BM25 keyword retrieval into RAG pipeline.
+2. Inspect the final diff and confirm only intended changes were introduced.
+3. Report the commit hash, tests run, and any remaining concerns.
+Do not push to the remote repository. I will review the changes and push them myself.
+Final report
+Summarize:
+- Which branch contained BM25.
+- Which files were merged or modified.
+- Whether the integration was successful.
+- Which tests passed or failed.
+- Whether dense retrieval remains backward-compatible.
+- Any potential conflicts with the teammates' work.
 
 ---
 
