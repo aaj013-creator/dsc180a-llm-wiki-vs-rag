@@ -309,6 +309,7 @@ Tools: Codex, Claude (Anthropic)
 - Advisory-flag cells (`DO_NOT_DRIVE`, `PARK_OUTSIDE`): code suggested by Claude.
 - Notebook structure: Claude suggested the section order and which cells to move; I reorganized the notebook.
 - Codex also drafted explanatory Markdown for the dataset overview and duplicate-check tables. Claude suggested commentary wording. I reviewed and edited the interpretations
+- Codex implemented the pandas-assisted LLM runner, added tests, updated the README, and executed generation and grading. Codex also helped draft and refine the aggregation methods, results, and limitations text.
 
 ### Prompts
 Codex: 
@@ -326,6 +327,7 @@ Codex:
 - Help me write the dataset overview, where you include 
     1. Dataset shape: rows and columns so that we can understand the scope that we are working with so we don't run into memory issues later
     2. Column inventory: one table with each column’s loaded dtype, non-null count, nunique, and the intended type (identifier, date, numeric, categorical, free text)
+- Help me write a python script aggregate_answers.py that is organized into the main functions of: `def load_recalls(path)`, `def count_campaigns(df, ...)`, `def top_components(df, year)`, `main`.
 - Add a "pandas-assisted answer generation" experiment for the 5 aggregate questions.
     Setup
     - Read aggregate_answers.ipynb for the counting rules, but reuse the functions in aggregate_answers.py (load_recalls, count_campaigns, top_components). Don't reimplement them or run the notebook.
@@ -354,7 +356,10 @@ Claude:
 ### Testing
 - Restarted the kernel and ran all cells to see if code actually ran properly
 - Cross checked listed information with NHTSA's provided data information file for recalls
+- Codex ran the full repository test suite, with all 38 tests passing. Aggregation checks included the expected counts, exclusion of reference fields from generation prompts, and output-file protection. The live generation and grading run completed successfully on all five questions.
 
 ### Where I changed the AI's suggestions
 - Rewrote the notebook’s markdown commentary where I disagreed with the AI’s interpretation or saw a bigger takeaway elsewhere, such as the high missingness of RPNO
 - Chose the section order and heading names myself, using Claude’s suggestions as a starting point.
+- I questioned whether the 100% score established improved model reasoning and refined the interpretation to focus on generation using predefined computed evidence. 
+- I flagged the missing reference campaign IDs for q32 and q33 and removed my personal filepath from the saved results metadata.
