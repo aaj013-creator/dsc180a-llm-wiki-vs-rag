@@ -1,33 +1,33 @@
-# Grounding LLMs in Vehicle Safety Data: RAG vs. an LLM-Only Baseline
+# Exploring the Capabilities and Limitations of RAG for Automotive Safety Recall Question Answering
 
 DSC 180A Capstone, Quarter 1 Project
-Mentor: Ryan Lingo (99P Labs)
+
+Mentor: Ryan Lingo (Honda Research Institute, 99P Labs)
+
 Team: Aarushi Jain, Ryan Tang, Shawn Cheng, Henry Liu
 
 ## Overview
 
-Large language models (LLMs) can answer many general questions, but answering questions about a specific domain requires access to external knowledge. This project compares two ways of answering questions about vehicle safety recalls published by the National Highway Traffic Safety Administration (NHTSA):
+Large language models (LLMs) can answer many general questions, but answering questions about a specific domain requires access to external knowledge. This project studies question answering over vehicle safety recalls published by the National Highway Traffic Safety Administration (NHTSA). We compare:
 
-1. LLM only: the model answers from its own knowledge, with no access to the recall records (baseline)
-2. Naive RAG: recall records are chunked and embedded, and the most relevant chunks are retrieved and passed to the model for each question
+- **LLM-only baseline:** the model answers from its own knowledge, with no access to the recall records
+- **Dense RAG:** campaign documents are embedded, and the five most similar are retrieved for each question
+- **BM25 RAG:** the same pipeline with keyword (lexical) retrieval
+- **Chunking strategies:** nine ways of splitting and organizing recall records for dense retrieval
+- **Pandas-assisted aggregation:** counts computed with pandas are supplied to the LLM for aggregate questions
 
-We evaluate both systems on two tasks:
-
-- Single-record lookup: questions answered by one recall
-- Cross-record synthesis: questions that require combining information across several recalls
-
-This baseline comparison sets up future work on more structured approaches, such as LLM-maintained knowledge bases, for reasoning over records that change over time.
+All systems are evaluated on 39 questions across eight types (lookup with and without campaign IDs, synthesis, two-hop, comparison, filtered list, aggregate, and unanswerable).
 
 ## Evaluation Scorecard
 
 | Metric | Description |
 | --- | --- |
-| Answer correctness | Scored by an LLM judge, spot-checked by hand |
-| Groundedness | Whether the answer cites the correct recall records |
-| Abstention | Whether the system says it does not know on unanswerable questions |
+| Answer correctness | LLM judge score (1, 0.5, or 0) against a reference answer, spot-checked by hand |
+| Retrieval recall | Fraction of reference recall campaigns among the retrieved documents |
+| Abstention | Whether the system says it does not know, which is correct only for unanswerable questions |
 | Cost | Tokens used per question |
 
-The evaluation question set is in `data/processed/questions.csv`. Each question includes a task type, a gold answer, and the NHTSA campaign numbers that contain the answer.
+The evaluation question set is in `data/processed/questions.csv`, with each question's type, reference answer, and supporting NHTSA campaign numbers. `scripts/convert_questions.py` converts it to `data/evaluation/questions.json`, the format the systems read.
 
 ## Repository Structure
 
@@ -79,7 +79,7 @@ RAG experiments.
 
 ## Setup
 
-Requires Python 3.9 or newer.
+Requires Python 3.10 or newer.
 
 1. Clone the repository:
    ```
@@ -116,6 +116,31 @@ that this path exists:
 ```
 data/raw/FLAT_RCL_POST_2010.txt
 ```
+
+### Run the baseline and dense RAG
+
+Convert the question set, then run and grade the LLM-only baseline:
+
+```
+python scripts/convert_questions.py
+python -m src.baseline --questions data/evaluation/questions.json --output results/baseline_results_new.json
+python scripts/grade.py results/baseline_results_new.json
+```
+
+Dense RAG uses Ollama for embeddings. Install Ollama, start it, and pull the embedding model:
+
+```
+ollama pull nomic-embed-text
+```
+
+Then run and grade dense RAG:
+
+```
+python -m scripts.run_rag --questions data/evaluation/questions.json --output results/rag_dense_results_new.json
+python scripts/grade.py results/rag_dense_results_new.json
+```
+
+The first dense run embeds every campaign document, which can take 10 to 30 minutes on a laptop. The embeddings are cached in `data/processed/` and reused afterward. Our saved results are `results/baseline_results_graded.json` and `results/rag_results_graded.json`.
 
 ### Test BM25 keyword search
 
@@ -212,14 +237,14 @@ measure evidence coverage rather than whether the answer actually cites each ID.
 
 ## Status
 
-This project is in progress. Current stage: data collection, evaluation question set, and baselines.
+Quarter 1 is complete. Quarter 2 will compare adaptive query routing, factual knowledge consolidation, and question decomposition on an expanded benchmark.
 
 ## AI Use and Contributions
 
-Generative AI tools, including Claude and OpenAI Codex, were used to assist with project planning,code generation, debugging, and documentation.
+Generative AI tools, including Claude and OpenAI Codex, were used to assist with project planning, code generation, debugging, and documentation.
 
 **Human contributions:** Team members selected the research problem and NHTSA recall dataset, established the project scope, made implementation decisions, reviewed AI-generated code, configured the development environment, and tested the resulting implementations. Team members are responsible for validating the project's methodology, results, and conclusions.
 
-**AI contributions:** ChatGPT assisted with project planning and technical guidance. Codex assisted with repository inspection, implementation, error handling, and automated tests. AI-generated outputs were reviewed and tested rather than assumed to be correct.
+**AI contributions:** ChatGPT and Claude assisted with project planning, technical guidance, and report drafting. Claude also assisted with the evaluation question set, grading script, and batch RAG runner. Codex assisted with repository inspection, implementation, error handling, and automated tests. AI-generated outputs were reviewed and tested rather than assumed to be correct.
 
 More detailed records of AI-assisted development, including prompts, modifications, and verification procedures, are maintained in `AI_USE.md`.
